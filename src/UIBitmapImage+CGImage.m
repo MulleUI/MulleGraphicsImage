@@ -50,8 +50,13 @@
                      textureFlags:(NSUInteger) desiredImageFlags
                    nameUTF8String:(char *) nameUTF8String
 {
+   struct CGBitmap       converted;
    struct CGBitmapInfo   bitmapInfo;
+   struct CGBitmapInfo   targetInfo;
+   CGBitmapEncoding      targetEncoding;
    CGImage               *image;
+   BOOL                  isPremultiplied;
+   BOOL                  usingConverted;
    void                  *bytes;
    int                   i;
    int                   j;
@@ -66,6 +71,19 @@
    textureFlags = desiredImageFlags;
    if( CGBitmapEncodingIsFlipped( bitmapInfo.encoding))
       textureFlags ^= CGImageFlagFlipY;
+
+   //
+   // Keep the alpha mode of the bitmap and the texture flag in sync. If the
+   // caller asks for premultiplied texture data, premultiply straight input on
+   // upload instead of lying to nanovg.
+   //
+   isPremultiplied = CGBitmapEncodingHasAlpha( bitmapInfo.encoding) &&
+                     (CGBitmapEncodingIsPremultipliedAlpha( bitmapInfo.encoding) ||
+                      (textureFlags & CGImageFlagPremultiplied) != 0);
+   if( isPremultiplied)
+      textureFlags |= CGImageFlagPremultiplied;
+   else
+      textureFlags &= ~CGImageFlagPremultiplied;
 
    // map textureFlags hopefully to a cachable index
    // we only care for lower 6 bits
@@ -86,22 +104,37 @@
 
    if( ! image)
    {
-      bytes = [self bytes];
-      switch( bitmapInfo.encoding)
-      {
-      case CGBitmapEncodingRGBABytes :
-      case CGBitmapEncodingFlipYRGBABytes :
-         image = [[CGImage alloc] initWithRGBABytes:bytes
-                                         bitmapSize:bitmapInfo.size
-                                       textureFlags:textureFlags
-                                     nameUTF8String:nameUTF8String
-                                            context:context];
-         break;
+      targetEncoding = CGBitmapEncodingIsFlipped( bitmapInfo.encoding)
+                          ? CGBitmapEncodingFlipYRGBABytes
+                          : CGBitmapEncodingRGBABytes;
+      if( isPremultiplied)
+         targetEncoding |= CGBitmapEncodingPremultipliedAlpha;
 
-      default :
-         abort();
-         break;
+      targetInfo = CGBitmapInfoMake( bitmapInfo.size, 0, targetEncoding);
+      if( CGBitmapNeedsConversion( _bitmap, targetInfo))
+      {
+         converted = CGBitmapConvert( _bitmap, targetInfo, NULL);
+         if( CGBitmapIsNull( converted))
+         {
+            abort();
+            return( nil);
+         }
+         bytes          = converted.bytes;
+         usingConverted = YES;
       }
+      else
+      {
+         bytes          = [self bytes];
+         usingConverted = NO;
+      }
+
+      image = [[CGImage alloc] initWithRGBABytes:bytes
+                                      bitmapSize:bitmapInfo.size
+                                    textureFlags:textureFlags
+                                  nameUTF8String:nameUTF8String
+                                         context:context];
+      if( usingConverted)
+         CGBitmapDone( converted);
 
       if( ! image)
       {

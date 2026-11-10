@@ -13,7 +13,8 @@
 #define _mulle_graphics_image__provide_h__
 
 
-// no headers
+#include "nanosvg.h"
+#include "nanosvgrast.h"
 
 
 #endif
