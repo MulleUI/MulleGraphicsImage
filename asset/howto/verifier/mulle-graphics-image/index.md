@@ -1,6 +1,8 @@
 <!-- Keywords: bitmap ownership, context cache, SVG assertions, export flattening, image loading -->
 # mulle-graphics-image
 
+Verify shared bitmaps, per-context caches, SVG, and ownership.
+
 Use this when verifying user code that loads `UIImage`, shares `UIBitmapImage` across draws, renders `UISVGImage`, or exports `CGImage` results. There are no repo-specific `MULLE_*` trace switches in this library; the local debugging delta is where it asserts, caches per context, and encodes ownership in `allocator:`.
 
 ## Understand first
@@ -19,7 +21,7 @@ mulle-sde howto show debug
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `src/UIBitmapImage+CGImage.h`
 - `src/UIBitmapImage+CGImage.m`
 - `src/UISVGImage+CGImage.h`

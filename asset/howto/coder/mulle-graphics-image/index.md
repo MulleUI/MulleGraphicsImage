@@ -1,6 +1,8 @@
 <!-- Keywords: mulle-graphics-image, UIImage, UIBitmapImage, UISVGImage, CGImage, PNG, GIF, BMP, SVG -->
 # mulle-graphics-image
 
+The MulleImage-to-MulleCG bridge: CGImage cache, SVG, file export.
+
 Use this when changing image loading, bitmap-to-`CGImage` bridging, SVG drawing, or file export in this repository. The local delta is the glue between `MulleImage` image objects and `MulleCG` drawables/resources.
 
 ## Understand first
@@ -18,7 +20,7 @@ mulle-sde code search CGImage
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `src/UIBitmapImage+CGImage.h`
 - `src/CGImage+UIBitmapImage.h`
 - `src/UIImage+CGImageLayer.h`

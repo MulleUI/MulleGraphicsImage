@@ -1,6 +1,8 @@
 <!-- Keywords: debugger, mulle-graphics-image, UIImage, UIBitmapImage, UISVGImage, CGImage, PNG, GIF, BMP, SVG -->
 # mulle-graphics-image
 
+Wrong image, stale bitmap, SVG assert, or export mismatch? Trace bridge.
+
 Use this when tracing image load/class selection, bitmap/context cache bugs, SVG draw assertions, or export mismatches in this repository. The local delta is the bridge from `MulleImage` objects to `MulleCG` resources, with per-context `CGImage` caching hidden inside `UIBitmapImage`.
 
 ## Understand first
@@ -19,7 +21,7 @@ mulle-sde code search writeToPNGUTF8String
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `src/UIBitmapImage+CGImage.h`
 - `src/UIBitmapImage+CGImage.m`
 - `src/UIBitmapImage+CGImageLayer.m`
