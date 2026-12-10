@@ -7,9 +7,9 @@ MulleGraphicsImage defines UIImage and provides image file format support for th
 
 The primary purpose is to enable image loading, display, and export in MulleUI applications. This library is part of the MulleUI framework stack, positioned between MulleGraphics (low-level graphics) and MulleUICore (UI components).
 
-**Version macro** (current version v0.0.3):
+**Version macro** (current version v0.0.4):
 ```c
-#define MULLE_GRAPHICS_IMAGE_VERSION  ((0UL << 20) | (0 << 8) | 3)
+#define MULLE_GRAPHICS_IMAGE_VERSION  ((0UL << 20) | (0 << 8) | 4)
 ```
 
 ## 2. Key Concepts & Design Philosophy
@@ -45,10 +45,11 @@ The primary purpose is to enable image loading, display, and export in MulleUI a
 - **Purpose:** Converts UIBitmapImage to CGImage for rendering, with context-aware caching.
 - **Key Concepts:**
   - Maintains a context map (`_context_map`) that caches CGImage instances per rendering context.
-  - Supports flipped and non-flipped bitmap encodings (CGBitmapEncodingRGBABytes, CGBitmapEncodingFlipYRGBABytes).
+  - Supports flipped and non-flipped bitmap encodings (CGBitmapEncodingRGBABytes, CGBitmapEncodingFlipYRGBABytes). Source bitmaps in other encodings are converted to these RGBA forms on demand via `CGBitmapNeedsConversion`/`CGBitmapConvert`.
+  - Keeps the alpha mode of the bitmap in sync with the `CGImageFlagPremultiplied` texture flag: straight (non-premultiplied) input is premultiplied on upload when premultiplied texture data is requested, rather than reporting premultiplied data to nanovg.
   - Thread-safe through mutex locking (`_lock`).
 - **Core Operations:**
-  - `- (CGImage *) cgImageWithContext:(CGContext *) context textureFlags:(NSUInteger) textureFlags nameUTF8String:(char *) nameUTF8String`: Creates or retrieves cached CGImage for the given context with specific texture flags and optional debug name.
+  - `- (CGImage *) cgImageWithContext:(CGContext *) context textureFlags:(NSUInteger) textureFlags nameUTF8String:(char *) nameUTF8String`: Creates or retrieves cached CGImage for the given context with specific texture flags and optional debug name. Non-RGBA source bitmaps are converted to RGBA first, and the premultiplied-alpha state is synchronized with the bitmap's alpha mode.
   - `- (CGImage *) cgImageWithContext:(CGContext *) context textureFlags:(NSUInteger) textureFlags`: Same as above but without debug name parameter.
 - **Caching Mechanism:**
   - Up to `UIBitmapImageNumberOfContextMappings` different texture flag configurations can be cached per UIBitmapImage.
