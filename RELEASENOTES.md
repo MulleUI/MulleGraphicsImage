@@ -1,6 +1,8 @@
 ### 0.0.4
 
 
+
+
 * **BREAKING**: ``_MulleGraphicsImage-provide.h`` no longer re-exports `nanosvg.h` and `nanosvgrast.h`; consumers that relied on the umbrella header to obtain them must include the nanosvg headers directly
 * nanosvg headers are removed from the public header and include-directory lists, so the library no longer exposes them transitively
 
